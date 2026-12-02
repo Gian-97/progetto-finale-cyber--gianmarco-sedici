@@ -33,22 +33,43 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
-        RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+        // RateLimiter::for('login', function (Request $request) {
+        //     $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+        //     return Limit::perMinute(5)->by($throttleKey);
+        // });
+
+        // Rate limiter per email e IP address, con un massimo di 5 tentativi al minuto per account e 20 tentativi al minuto per IP
+        RateLimiter::for('login', function (Request $request) {
+
+            $email = Str::transliterate(
+                Str::lower((string) $request->input(Fortify::username()))
+            );
+
+            return [
+
+                Limit::perMinute(5)->by('login-account-ip:' . $email . '|' . $request->ip()),
+
+                Limit::perMinute(20)->by('login-ip:' . $request->ip()),
+            ];
         });
 
         RateLimiter::for('two-factor', function (Request $request) {
+
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
+
         });
 
         Fortify::loginView(function () {
+
             return view('auth.login');
+
         });
 
         Fortify::registerView(function () {
+
             return view('auth.register');
+
         });
     }
 }

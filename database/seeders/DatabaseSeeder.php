@@ -74,5 +74,7 @@ class DatabaseSeeder extends Seeder
             'is_revisor' => false,
             'is_admin' => false,
         ]);
+
+        $this->call(ArticleSeeder::class);
     }
 }

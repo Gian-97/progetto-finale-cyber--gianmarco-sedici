@@ -16,7 +16,8 @@ Route::get('/articles/index', [ArticleController::class, 'index'])->name('articl
 Route::get('/articles/show/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
 Route::get('/articles/category/{category}', [ArticleController::class, 'byCategory'])->name('articles.byCategory');
 Route::get('/articles/user/{user}', [ArticleController::class, 'byUser'])->name('articles.byUser');
-Route::get('/articles/search', [ArticleController::class, 'articleSearch'])->name('articles.search');
+// Aggiunto il middleware per limitare la ricerca degli articoli a 15 richieste al minuto per IP
+Route::get('/articles/search', [ArticleController::class, 'articleSearch'])->middleware('throttle:article-search')->name('articles.search');
 
 // Writer routes
 Route::middleware('writer')->group(function(){

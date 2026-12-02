@@ -24,6 +24,7 @@ class AdminController extends Controller
         $adminRequests = User::where('is_admin', NULL)->get();
         $revisorRequests = User::where('is_revisor', NULL)->get();
         $writerRequests = User::where('is_writer', NULL)->get();
+        $financialData = ['users' => []];
 
         //$financialData = json_decode($this->httpService->getRequest('http://localhost:8001/financialApp/user-data.php'));
         
@@ -42,11 +43,16 @@ class AdminController extends Controller
             if (json_last_error() !== JSON_ERROR_NONE) {
                 throw new Exception('Errore nella decodifica del JSON: ' . json_last_error_msg());
             }
+
+            if (!is_array($financialData) || !isset($financialData['users']) || !is_array($financialData['users'])) {
+                throw new Exception('Formato dei dati finanziari non valido.');
+            }
         
             // A questo punto, $financialData è un array associativo con i dati finanziari
             // Puoi procedere con l'elaborazione dei dati
         } catch (Exception $e) {
             // Gestisci l'eccezione
+            $financialData = ['users' => []];
             echo 'Errore: ' . $e->getMessage();
             // Puoi anche registrare l'errore in un log file o eseguire altre azioni di recupero
         }

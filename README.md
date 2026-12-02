@@ -59,3 +59,63 @@ Supponiamo che ci sia una misconfiguration a livello di CORS (config/cors.php) c
 ### Mitigazione
 Creare un meccanismo che filtri il testo prima di salvarlo e per essere sicuri anche in fase di visualizzazione dell'articolo.
 
+### Assestamento del progetto
+Laravel aggiornato a 13.44.1
+PHP minimo impostato a ^8.3
+Tinker aggiornato a ^3.0
+PHPUnit aggiornato a ^12.0
+Driver TNTSearch aggiornato a ^16.0
+composer.lock aggiornato
+Sostituite le costanti PDO deprecate in config/database.php
+Generata una nuova APP_KEY locale in .env
+
+### Simulazione architettura `/etc/hosts`
+
+```text
+# Internal Network
+127.0.0.1 internal.admin
+127.0.0.1 internal.finance
+
+# DMZ Network
+127.0.0.1 cyber.blog
+```
+
+### Prime modifiche
+- Creato ArticleSeeder.php
+- Modificato AdminController.php in modo da non restituire errore null
+
+
+
+Comandi da lanciare
+terminale 1
+php artisan serve --host=cyber.blog --port=8000
+terminale 2
+npm run dev
+terminale 3
+cd YYY-FinancialApp
+php -S internal.finance:8001
+
+### CHALLENGE 1: Rate limiter
+- Dimostrazione della vunnerabilità:
+  È stato lanciato un piccolo programma in bash che effettua 20 richieste che vengono completate correttamente
+  Il bash si trova in: XXX-AttackTools\Rate-limiter\rate-limiter-search.sh
+
+- Modifiche per il login:
+    Rate limiter per email e IP address, con un massimo di 5 tentativi al minuto per account e 20 tentativi al minuto per IP.
+    In `app\Providers\FortifyServiceProvider.php`
+
+- Modifiche per il search
+  Limitate 15 ricerche per utente al minuto
+  Limitate 100 richieste in 15 minuti
+  In `app\Providers\AppServiceProvider.php`
+*Verifica delle mitigazioni*
+Ripetuta l'esecuzione dello script Bash dopo la mitigazione:
+
+| Richieste | Prima    | Dopo     |
+| --------- | -------- | -------- |
+| 1-15      | HTTP 200 | HTTP 200 |
+| 16-20     | HTTP 200 | HTTP 429 |
+
+- Modifiche globali 120 richieste al minuto complessive per IP
+  in *bootstrap\app.php*
+
