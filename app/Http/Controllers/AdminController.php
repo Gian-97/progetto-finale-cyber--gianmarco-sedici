@@ -66,6 +66,13 @@ class AdminController extends Controller
         $user->is_admin = true;
         $user->save();
 
+        Log::info('user.role_change', [
+            'user_id' => Auth::id(),
+            'changed_user_id' => $user->id,
+            'new_role' => 'admin',
+            'ip' => request()->ip(),
+        ]);
+
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now administrator");
     }
 
@@ -74,6 +81,13 @@ class AdminController extends Controller
         $user->is_revisor = true;
         $user->save();
 
+        Log::info('user.role_change', [
+            'user_id' => Auth::id(),
+            'changed_user_id' => $user->id,
+            'new_role' => 'revisor',
+            'ip' => request()->ip(),
+        ]);
+
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now revisor");
     }
 
@@ -81,6 +95,13 @@ class AdminController extends Controller
     {
         $user->is_writer = true;
         $user->save();
+
+        Log::info('user.role_change', [
+            'user_id' => Auth::id(),
+            'changed_user_id' => $user->id,
+            'new_role' => 'Writer',
+            'ip' => request()->ip(),
+        ]);
 
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now writer");
     }

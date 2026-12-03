@@ -6,8 +6,12 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -57,19 +61,35 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', function (Request $request) {
 
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
-
         });
 
         Fortify::loginView(function () {
 
             return view('auth.login');
-
         });
 
         Fortify::registerView(function () {
 
             return view('auth.register');
-
         });
+
+// Log degli evento di login, con ID utente, email e IP address
+        Event::listen(Login::class, function (Login $event): void {
+            Log::info('user.login', [
+                'user_id' => $event->user->id,
+                'email' => $event->user->email,
+                'ip' => request()->ip(),
+            ]);
+        });
+
+// Log degli evento di logout, con ID utente, email e IP address
+        Event::listen(Logout::class, function (Logout $event): void {
+            Log::info('user.logout', [
+                'user_id' => $event->user->id,
+                'email' => $event->user->email,
+                'ip' => request()->ip(),
+            ]);
+        });
+        
     }
 }

@@ -130,3 +130,9 @@ Ripetuta l'esecuzione dello script Bash dopo la mitigazione:
 
 *Verifica mitigazione*
 Provando la stessa pagina trappola ora restituisce "405 Method Not Allowed"
+
+### CHALLENGE 3: Logs mancanti per operazioni critiche
+- Aggiunto evento di logging nella creazionee di un un nuovo utente in `app\Actions\Fortify\CreateNewUser.php`
+- Aggiunto evento di logging per login e logout dell utente `app\Providers\FortifyServiceProvider.php`
+- Aggiunto logging durante la creazione modifica e distruzione di un articolo in `app\Http\Controllers\ArticleController.php`
+- Aggiunto logging durante il cambio di ruoli del user base accettati da un admin tramite la sua dashboard in `app\Http\Controllers\AdminController.php`
