@@ -18,16 +18,17 @@ class AdminController extends Controller
     public function __construct(HttpService $httpService)
     {
         $this->httpService = $httpService;
-    } 
+    }
 
-    public function dashboard(){
+    public function dashboard()
+    {
         $adminRequests = User::where('is_admin', NULL)->get();
         $revisorRequests = User::where('is_revisor', NULL)->get();
         $writerRequests = User::where('is_writer', NULL)->get();
         $financialData = ['users' => []];
 
         //$financialData = json_decode($this->httpService->getRequest('http://localhost:8001/financialApp/user-data.php'));
-        
+
         try {
             // Effettua la richiesta HTTP
             $response = $this->httpService->getRequest('http://internal.finance:8001/user-data.php');
@@ -35,7 +36,7 @@ class AdminController extends Controller
             if (empty($response)) {
                 throw new Exception('La risposta dalla richiesta HTTP è vuota.');
             }
-           
+
             // Decodifica il JSON
             $financialData = json_decode($response, true);
 
@@ -47,7 +48,7 @@ class AdminController extends Controller
             if (!is_array($financialData) || !isset($financialData['users']) || !is_array($financialData['users'])) {
                 throw new Exception('Formato dei dati finanziari non valido.');
             }
-        
+
             // A questo punto, $financialData è un array associativo con i dati finanziari
             // Puoi procedere con l'elaborazione dei dati
         } catch (Exception $e) {
@@ -56,32 +57,36 @@ class AdminController extends Controller
             echo 'Errore: ' . $e->getMessage();
             // Puoi anche registrare l'errore in un log file o eseguire altre azioni di recupero
         }
-        
-        return view('admin.dashboard', compact('adminRequests', 'revisorRequests', 'writerRequests','financialData'));
+
+        return view('admin.dashboard', compact('adminRequests', 'revisorRequests', 'writerRequests', 'financialData'));
     }
 
-    public function setAdmin(User $user){
+    public function setAdmin(User $user)
+    {
         $user->is_admin = true;
         $user->save();
 
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now administrator");
     }
 
-    public function setRevisor(User $user){
+    public function setRevisor(User $user)
+    {
         $user->is_revisor = true;
         $user->save();
 
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now revisor");
     }
 
-    public function setWriter(User $user){
+    public function setWriter(User $user)
+    {
         $user->is_writer = true;
         $user->save();
 
         return redirect(route('admin.dashboard'))->with('message', "$user->name is now writer");
     }
 
-    public function editTag(Request $request, Tag $tag){
+    public function editTag(Request $request, Tag $tag)
+    {
         $request->validate([
             'name' => 'required|unique:tags',
         ]);
@@ -91,8 +96,9 @@ class AdminController extends Controller
         return redirect()->back()->with('message', 'Tag successfully updated');
     }
 
-    public function deleteTag(Tag $tag){
-        foreach($tag->articles as $article){
+    public function deleteTag(Tag $tag)
+    {
+        foreach ($tag->articles as $article) {
             $article->tags()->detach($tag);
         }
         $tag->delete();
@@ -100,7 +106,8 @@ class AdminController extends Controller
         return redirect()->back()->with('message', 'Tag successfully deleted');
     }
 
-    public function editCategory(Request $request, Category $category){
+    public function editCategory(Request $request, Category $category)
+    {
         $request->validate([
             'name' => 'required|unique:categories',
         ]);
@@ -111,25 +118,28 @@ class AdminController extends Controller
         return redirect()->back()->with('message', 'Category successfully updated');
     }
 
-    public function deleteCategory(Category $category){
+    public function deleteCategory(Category $category)
+    {
         $category->delete();
 
         return redirect()->back()->with('message', 'Category successfully deleted');
     }
 
-    public function storeCategory(Request $request){
+    public function storeCategory(Request $request)
+    {
         $category = Category::create([
             'name' => strtolower($request->name),
         ]);
-        
+
         return redirect()->back()->with('message', 'Category successfully created');
     }
 
-    public function storeTag(Request $request){
+    public function storeTag(Request $request)
+    {
         $tag = Tag::create([
             'name' => strtolower($request->name),
         ]);
-        
+
         return redirect()->back()->with('message', 'Tag successfully created');
     }
 }

@@ -96,7 +96,7 @@ cd YYY-FinancialApp
 php -S internal.finance:8001
 
 ### CHALLENGE 1: Rate limiter
-- Dimostrazione della vunnerabilità:
+- Dimostrazione della vulnerabilità:
   È stato lanciato un piccolo programma in bash che effettua 20 richieste che vengono completate correttamente
   Il bash si trova in: XXX-AttackTools\Rate-limiter\rate-limiter-search.sh
 
@@ -108,7 +108,7 @@ php -S internal.finance:8001
   Limitate 15 ricerche per utente al minuto
   Limitate 100 richieste in 15 minuti
   In `app\Providers\AppServiceProvider.php`
-*Verifica delle mitigazioni*
+*Verifica della mitigazione*
 Ripetuta l'esecuzione dello script Bash dopo la mitigazione:
 
 | Richieste | Prima    | Dopo     |
@@ -117,5 +117,16 @@ Ripetuta l'esecuzione dello script Bash dopo la mitigazione:
 | 16-20     | HTTP 200 | HTTP 429 |
 
 - Modifiche globali 120 richieste al minuto complessive per IP
-  in *bootstrap\app.php*
+  in `bootstrap\app.php`
 
+### CHALLENGE 2: Operazioni critiche in get
+*Dimostrazione della vulnerabilità:*
+  È bastato lasciare un attacco csrf che punta all id user che ha fatto richiesta per essere approvato ad admin.
+  Pagina trappola in XXX-AttackTools\csrf\index.html, dopo 5 secondi lanciare il click su approvazione della richiesta admin.
+
+*Mitigazione*
+- in `routes\web.php` le tre rotte sono state cambiate da get a patch.
+- nella pagina html `resources\views\components\requests-table.blade.php` cambiati i link da approvazione da semplici link a form con token csrf.
+
+*Verifica mitigazione*
+Provando la stessa pagina trappola ora restituisce "405 Method Not Allowed"
