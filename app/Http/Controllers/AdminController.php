@@ -37,13 +37,8 @@ class AdminController extends Controller
                 throw new Exception('La risposta dalla richiesta HTTP è vuota.');
             }
 
-            // Decodifica il JSON
-            $financialData = json_decode($response, true);
-
-            // Controlla se ci sono errori nella decodifica del JSON
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                throw new Exception('Errore nella decodifica del JSON: ' . json_last_error_msg());
-            }
+            // HttpService restituisce già i dati JSON decodificati come array.
+            $financialData = $response;
 
             if (!is_array($financialData) || !isset($financialData['users']) || !is_array($financialData['users'])) {
                 throw new Exception('Formato dei dati finanziari non valido.');

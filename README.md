@@ -47,7 +47,6 @@ Per esempio il server recupera dei dati sugli utenti da un altro server in esecu
 Rimodellare la funzionalità in modo tale da non poter lasciare spazio di modifica dell'url da parte di utenti malevoli. Implementare o migliorare la validazione delgli input.
 
 https://newsapi.org/docs/endpoints/top-headlines
-NewsAPI - api key 5fbe92849d5648eabcbe072a1cf91473
 
 ## Stored XSS Attack
 
@@ -136,3 +135,22 @@ Provando la stessa pagina trappola ora restituisce "405 Method Not Allowed"
 - Aggiunto evento di logging per login e logout dell utente `app\Providers\FortifyServiceProvider.php`
 - Aggiunto logging durante la creazione modifica e distruzione di un articolo in `app\Http\Controllers\ArticleController.php`
 - Aggiunto logging durante il cambio di ruoli del user base accettati da un admin tramite la sua dashboard in `app\Http\Controllers\AdminController.php`
+  
+### CHALLENGE 4: Manomissione input
+
+La select non accetta più URL arbitrari, ma soltanto i codici paese *it* *, * *gb* * e * *us* *.
+
+Modificata la paggina `resources\views\livewire\latest-news.blade.php` per nascondere l'api,
+sono state introdotte validazioni nelle:
+ - `app\Services\HttpService.php`
+ - `app\Livewire\LatestNews.php`
+
+In `app\Models\User.php` è stato rimosso il mass assignable, su admin, revisor e writer, per evitare che vengano forzati i valori durante la richiesta
+
+in `app\Services\HttpService.php` l'unico dominio accettato è newsapi.org
+
+La configurazione CORS in `config/cors.php` accetta soltanto l'origine
+del frontend configurata tramite `FRONTEND_URL`.
+
+La API key è memorizzata nella variabile d'ambiente
+`NEWSAPI_API_KEY`.
